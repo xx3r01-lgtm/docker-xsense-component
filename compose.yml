@@ -1,0 +1,21 @@
+services:
+  xsense2mqtt:
+    image: xsense-mqtt:1.6.7
+    container_name: xsense2mqtt
+    restart: unless-stopped
+    environment:
+      TZ: Europe/London
+      XSENSE_USERNAME: ${XSENSE_USERNAME}
+      XSENSE_PASSWORD: ${XSENSE_PASSWORD}
+      MQTT_HOST: ${MQTT_HOST}
+      MQTT_PORT: ${MQTT_PORT}
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      MQTT_TLS: ${MQTT_TLS}
+      MQTT_CLIENT_ID: ${MQTT_CLIENT_ID}
+      MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX}
+      POLL_INTERVAL: ${POLL_INTERVAL}
+      LOG_LEVEL: ${LOG_LEVEL}
+    stop_grace_period: 30s
+
+# first run in terminal to build image: sudo docker build -t xsense-mqtt:1.6.7 .

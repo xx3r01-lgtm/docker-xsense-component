@@ -1,0 +1,10 @@
+services:
+  xsense:
+    build: .
+    container_name: xsense-mqtt
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Europe/London
+    stop_grace_period: 30s
