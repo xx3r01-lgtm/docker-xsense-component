@@ -64,9 +64,36 @@ The bridge intentionally publishes all scalar fields under `sensors/`; the
 `alarms/` namespace is an additional view of fields whose names indicate alarm,
 activation, trigger, leak, smoke, fire, tamper, emergency, SOS or gas state.
 
+# X-Sense account
+XSENSE_USERNAME=your_xsense_email@example.com
+XSENSE_PASSWORD=replace_with_password
+
+# Output MQTT broker (Mosquitto / EMQX / etc.)
+MQTT_HOST=192.168.1.10
+MQTT_PORT=1883
+MQTT_USERNAME=
+MQTT_PASSWORD=
+MQTT_TLS=false
+MQTT_CLIENT_ID=xsense-docker
+MQTT_TOPIC_PREFIX=xsense
+
+# Periodic cloud shadow refresh / recovery (seconds; minimum 60)
+POLL_INTERVAL=300
+LOG_LEVEL=INFO
+# Log device online/offline transitions and changed values (true/false)
+DEBUG=false
+deb@debian:/home/containers/xsense2mqtt2$ cat README.md
+
 ## Notes
 
 - `POLL_INTERVAL` defaults to 300 seconds and is clamped to at least 60.
+- `DEBUG=false` by default. Set `DEBUG=true` in `.env` to log device online/offline
+  transitions and newly received/changed scalar values. Unchanged values from
+  repeated polling responses are not logged. Device state details are logged
+  only while the device is reported online.
+- `LOG_LEVEL` controls Python logging verbosity; keep it at `INFO` to avoid
+  unrelated library debug output. The `DEBUG` option enables only the bridge's
+  device-activity messages at debug level.
 - Real-time updates come from X-Sense MQTT shadow/event topics. Periodic
   cloud-shadow reads are recovery/resynchronization, not the primary feed.
 - The X-Sense cloud broker uses temporary AWS credentials and signed WebSocket

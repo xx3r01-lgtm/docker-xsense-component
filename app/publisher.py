@@ -78,6 +78,10 @@ class MqttPublisher:
         self.client.on_connect = self._on_connect
         self.client.on_disconnect = self._on_disconnect
         self._alarm_state: dict[str, bool] = {}
+        # Last state observed per entity, used to avoid repeating unchanged
+        # values during periodic cloud-shadow polling.
+        self._debug_entity_state: dict[str, dict[str, Any]] = {}
+        self._debug_online_state: dict[str, bool | None] = {}
 
     def _topic(self, suffix: str) -> str:
         return f"{settings.mqtt_prefix}/{suffix.lstrip('/')}"
@@ -118,6 +122,26 @@ class MqttPublisher:
         base = f"houses/{slug(house_id)}/devices/{entity_id}"
         data = json_safe(getattr(entity, "data", {}) or {})
         online = getattr(entity, "online", None)
+        debug_key = f"{house_id}:{kind}:{serial}"
+        previous_online = self._debug_online_state.get(debug_key)
+        if settings.debug and online is not None and online != previous_online:
+            if online:
+                _LOG.debug("X-Sense device ONLINE: %s (%s, %s)", getattr(entity, "name", None) or serial, serial, getattr(entity, "type", None))
+            else:
+                _LOG.debug("X-Sense device OFFLINE: %s (%s, %s)", getattr(entity, "name", None) or serial, serial, getattr(entity, "type", None))
+        if online is not None:
+            self._debug_online_state[debug_key] = online
+
+        previous_data = self._debug_entity_state.get(debug_key, {})
+        if settings.debug and online is True:
+            for field, value in scalars(data):
+                if field not in previous_data or previous_data[field] != value:
+                    _LOG.debug(
+                        "X-Sense update: %s (%s) %s = %r",
+                        getattr(entity, "name", None) or serial, serial, field, value,
+                    )
+        self._debug_entity_state[debug_key] = dict(scalars(data))
+
         record = {
             "id": str(getattr(entity, "entity_id", "") or serial),
             "serial": str(serial),

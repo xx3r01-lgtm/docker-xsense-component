@@ -16,6 +16,7 @@ services:
       MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX}
       POLL_INTERVAL: ${POLL_INTERVAL}
       LOG_LEVEL: ${LOG_LEVEL}
+      DEBUG: ${DEBUG}
     stop_grace_period: 30s
 
 # first run in terminal to build image: sudo docker build -t xsense-mqtt:1.6.7 .

@@ -10,6 +10,10 @@ logging.basicConfig(
     level=getattr(logging, settings.log_level, logging.INFO),
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
+# DEBUG enables only device-activity messages, without turning on verbose
+# debug output from the MQTT and HTTP libraries.
+if settings.debug:
+    logging.getLogger("app.publisher").setLevel(logging.DEBUG)
 
 async def main():
     output = MqttPublisher()
